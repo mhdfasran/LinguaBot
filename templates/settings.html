@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Profile Settings</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+
+</head>
+
+<body>
+
+    <div class="settings-container">
+
+        <h1>⚙ Profile Settings</h1>
+
+            {% if request.args.get('success') %}
+
+            <p class="success-message">
+
+                ✅ Profile Updated Successfully!
+
+            </p>
+
+            {% endif %}
+
+        <form method="POST">
+
+            <label>Full Name</label>
+
+            <input
+                type="text"
+                name="fullname"
+                value="{{ username }}"
+                required
+            >
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                name="email"
+                value="{{ email }}"
+                required
+            >
+
+            <label>New Password</label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter new password"
+            >
+
+            <button type="submit">
+
+                Save Changes
+
+            </button>
+
+        </form>
+
+        <br>
+
+        <a href="/">
+
+            ← Back to LinguaBot
+
+        </a>
+
+    </div>
+
+</body>
+
+</html>

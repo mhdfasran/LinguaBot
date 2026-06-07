@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>LinguaBot</title>
+
+    <!-- Favicon -->
+
+    <link
+        rel="shortcut icon"
+        href="/static/favicon.ico"
+    >
+
+    <!-- CSS -->
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+
+</head>
+
+<body data-email="{{ email }}">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <div class="sidebar">
+
+        <div>
+
+            <!-- Logo -->
+
+            <img
+                src="/static/sidebar-logo.png"
+                class="sidebar-logo"
+            >
+
+            <hr>
+
+            <!-- New Chat -->
+
+            <button
+                class="new-chat"
+                onclick="createNewChat()"
+            >
+
+                <span>🗨</span>
+
+                New Chat
+
+            </button>
+
+            <hr>
+
+    <!-- MODES HERE -->
+
+    <div class="mode-selector">
+
+        <button onclick="setMode('conversation')">
+            💬 Conversation
+        </button>
+
+        <button onclick="setMode('grammar')">
+            📝 Grammar
+        </button>
+
+        <button onclick="setMode('vocabulary')">
+            📚 Vocabulary
+        </button>
+
+    </div>
+</div>
+
+            <!-- Chat History -->
+
+            <div
+                class="history"
+                id="history-list"
+            >
+
+            </div>
+
+            <hr>
+
+<div class="user-section">
+
+    {% if username == "Guest User" %}
+
+            <button
+        class="login-btn"
+        onclick="openLoginModal()"
+    >
+
+        👤 Sign In
+
+    </button>
+
+    {% else %}
+
+        <div class="user-profile">
+
+            <div class="user-dropdown">
+
+    <button onclick="toggleUserMenu()">
+
+        👤 {{ username }} ▼
+
+    </button>
+
+    <div id="user-menu" class="dropdown-content">
+
+    <a href="#"
+    onclick="openDashboardModal()">
+    📊 Dashboard
+    </a>
+
+    <br><br>
+
+    <p>{{ email }}</p>
+
+        <a href="#"
+        onclick="openSettingsModal()">
+        ⚙ Settings
+        </a>
+
+    <br><br>
+
+    <a href="/logout">
+
+        🚪 Logout
+
+    </a>
+
+</div>
+
+</div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+        </div>
+
+    </div>
+    
+
+    <!-- ================= MAIN ================= -->
+
+    <div class="main">
+
+        <!-- Header -->
+
+<div class="header">
+
+    <h1>
+
+        Lingua<span>Bot</span>
+
+    </h1>
+
+    <div class="header-right">
+
+        <div
+            id="current-mode-badge"
+            class="mode-badge"
+        >
+
+            💬 Conversation
+
+        </div>
+
+        <img
+            src="/static/bot-icon.png"
+            class="bot-icon"
+        >
+
+    </div>
+
+</div>
+        <!-- Center Content -->
+
+        <div class="center-content">
+            
+            {% if username == "Guest User" %}
+
+<h2>
+    👋 Welcome to LinguaBot
+</h2>
+
+<p class="welcome-text">
+    You are currently using Guest Mode.
+    Login to save your chats.
+</p>
+
+{% else %}
+
+<h2>
+    👋 Welcome Back, {{ username }}!
+</h2>
+
+<p class="welcome-text">
+    Ready to continue learning English today?
+</p>
+
+{% endif %}
+
+            <!-- Chat Box -->
+
+            <div id="chat-box"></div>
+
+            <div id="voice-status"></div>
+
+            <!-- Input Box -->
+
+            <div class="input-box">
+
+    <input
+        type="text"
+        id="user-input"
+        placeholder="Ask me anything..."
+    >
+
+        <button
+            class="voice-btn"
+            onclick="startVoice()"
+        >
+            🎤
+        </button>
+
+    <button onclick="sendMessage()">
+        ➜
+    </button>
+
+</div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= THEME BUTTON ================= -->
+
+    <button
+        id="theme-toggle"
+        class="floating-theme-btn"
+    >
+
+        🌙
+
+    </button>
+
+    <!-- ================= SCRIPT ================= -->
+
+    {% if request.args.get('success') %}
+
+    <div class="success-alert">
+
+        ✅ Your profile has been updated successfully!
+
+    </div>
+
+    {% endif %}
+
+    <script src="/static/script.js"></script>
+
+<div id="login-modal" class="modal">
+
+    <div class="modal-content">
+
+        <span
+            class="close"
+            onclick="closeLoginModal()"
+        >
+            &times;
+        </span>
+
+        <img
+            src="/static/bot-icon.png"
+            style="width:70px;margin-bottom:15px;"
+        >
+
+        <h2>LinguaBot Login</h2>
+
+        <form action="/login" method="POST">
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+            >
+
+            <button type="submit">
+
+                Login
+
+            </button>
+
+            <div class="guest-section">
+
+    <a href="/guest">
+
+        Continue as Guest
+
+    </a>
+
+</div>
+
+        </form>
+
+        <br>
+
+        <a href="/signup">
+
+            Create Account
+
+        </a>
+
+    </div>
+
+</div>
+
+<div id="settings-modal" class="modal">
+
+    <div class="modal-content">
+
+        <span
+            class="close"
+            onclick="closeSettingsModal()"
+        >
+            &times;
+        </span>
+
+        <h2>⚙ Profile Settings</h2>
+
+        <form
+            action="/settings"
+            method="POST"
+        >
+
+            <input
+                type="text"
+                name="fullname"
+                value="{{ username }}"
+            >
+
+            <input
+                type="email"
+                name="email"
+                value="{{ email }}"
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="New Password"
+            >
+
+            <button type="submit">
+
+                Save Changes
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div id="dashboard-modal" class="modal">
+
+    <div class="dashboard-content">
+
+        <span
+            class="close"
+            onclick="closeDashboardModal()"
+        >
+            &times;
+        </span>
+
+        <h2>
+            📊 Learning Dashboard
+        </h2>
+
+        <p class="dashboard-subtitle">
+
+            Track your progress and keep improving every day!
+
+        </p>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+
+                <h3>💬</h3>
+
+                <p>Total Chats</p>
+
+                <h2 id="total-chats">0</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <h3>📝</h3>
+
+                <p>Grammar Usage</p>
+
+                <h2 id="grammar-count">0</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <h3>📚</h3>
+
+                <p>Vocabulary Usage</p>
+
+                <h2 id="vocab-count">0</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <h3>📨</h3>
+
+                <p>Total Messages</p>
+
+                <h2 id="message-count">0</h2>
+
+            </div>
+
+        </div>
+
+        <div class="level-card">
+
+            <h3>
+                🏆 Current Level
+            </h3>
+
+            <h2 id="user-level">
+
+                Beginner
+
+            </h2>
+
+        </div>
+
+        <div class="progress-section">
+
+            <p>Progress Overview</p>
+
+            <div class="progress-bar">
+
+                <div
+                    id="progress-fill"
+                    class="progress-fill"
+                ></div>
+
+            </div>
+
+        </div>
+
+        <p class="motivation">
+
+            ✨ Every word you learn is a step forward.
+
+        </p>
+
+    </div>
+
+</div>
+
+{% if request.args.get('success') %}
+
+<div class="success-alert">
+
+    ✅ Your profile has been updated successfully.
+
+</div>
+
+{% endif %}
+
+</body>
+
+</html>
